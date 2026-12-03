@@ -43,8 +43,8 @@ compares helm's own `Pushed:` reference with the expected `repository:tag` after
 reports a mismatch. `describe` and `verify` also gain a first project-level check (helm component
 `name` vs the project's `Chart.yaml` name). Also
 ships a second container image that contains helm, and a CI job that tests Helm 3 and Helm 4.
-Depends on Sprint 14 (project file rename). Full plan at
-[`.kiro/sprints/sprint-15.md`](.kiro/sprints/sprint-15.md).
+Depends on Sprint 14 (project file rename). Tracked in
+[issue #140](https://github.com/karnarokEpoch/margot/issues/140) (children #141–#146).
 
 ### Sprint 16 — Helm charts on the pull side
 
