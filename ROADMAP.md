@@ -51,8 +51,8 @@ Depends on Sprint 14 (project file rename). Tracked in
 Detects Helm charts from the manifest's config/layer media types (they set no `artifactType`),
 so `pull` stops refusing them, `pull --recursive` follows helm components instead of warning,
 and `margot package` can bundle built helm archives. No `helm` binary needed. Images referenced
-only inside a chart are not bundled (documented limitation). Depends on Sprint 15. Full plan at
-[`.kiro/sprints/sprint-16.md`](.kiro/sprints/sprint-16.md).
+only inside a chart are not bundled (documented limitation). Depends on Sprint 15. Tracked in
+[issue #147](https://github.com/karnarokEpoch/margot/issues/147) (children #148–#150).
 
 ### Sprint 17 — OS trust store and per-registry CA trust from `certs.d`
 
@@ -107,7 +107,7 @@ Unordered within groups; sequencing decided at sprint planning.
 ### More artifact types
 
 - `pull` already detects margo, compose and quadlet via `artifactType`; `fetch` prints the
-  raw manifest for anything. Helm chart detection is scheduled in Sprint 16. Remaining: detect
+  raw manifest for anything. Helm chart detection is tracked in [issue #147](https://github.com/karnarokEpoch/margot/issues/147). Remaining: detect
   plain image artifacts — extend `PackageType` (no `IMAGE` member today) with per-type handling
   and display.
 
