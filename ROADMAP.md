@@ -78,8 +78,8 @@ Unordered within groups; sequencing decided at sprint planning.
   option, no prompt without `--password-stdin`, and `--password-stdin` on a terminal blocks until Ctrl-D
   while echoing the typed password (the docs even promise a prompt that does not exist). Plan: add
   `--password` (insecure, warns; mutually exclusive with `--password-stdin`) and a hidden prompt on a
-  terminal. Full plan at
-  [`.kiro/sprints/fix-auth-login-password.md`](.kiro/sprints/fix-auth-login-password.md).
+  terminal. Tracked in
+  [issue #132](https://github.com/karnarokEpoch/margot/issues/132).
 - **fix:** variant version build metadata is not built from the component name. A variant without
   `version` gets `<version>+<type>-<variant.name>` (tag `1.1.3_quadlet-with-bis`) while its Margo
   component name is `variants[].component` (`bhdo-quadlet-with-bis`). Plan: derive the metadata from the
