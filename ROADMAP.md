@@ -84,8 +84,8 @@ Unordered within groups; sequencing decided at sprint planning.
   `version` gets `<version>+<type>-<variant.name>` (tag `1.1.3_quadlet-with-bis`) while its Margo
   component name is `variants[].component` (`bhdo-quadlet-with-bis`). Plan: derive the metadata from the
   component (`<version>+<component>`), through one shared helper instead of four copies. Breaks the
-  default tag of existing variant projects. Full plan at
-  [`.kiro/sprints/fix-variant-version-from-component.md`](.kiro/sprints/fix-variant-version-from-component.md).
+  default tag of existing variant projects. Tracked in
+  [issue #131](https://github.com/karnarokEpoch/margot/issues/131).
 - **fix:** registry HTTP 401 without a `WWW-Authenticate` header exits 3, not 4. oras-py raises a plain
   `ValueError` before `_check_200_response`, so the shared remote path maps it to exit 3 (429 responses
   fail the same way). Fix in `infra/oci.py`.
