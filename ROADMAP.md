@@ -4,14 +4,19 @@ Forward register: planned features, fixes to make, ideas, and backlog. A queue o
 
 The authority model:
 
-- **ROADMAP.md** (this file) — what to build next.
-- **`.kiro/sprints/sprint-N.md`** — authoritative design while a release is being built; deleted on close-out.
+- **ROADMAP.md** (this file) — what to build next, at a coarse level.
+- **GitHub issues** — the live spec and state of each piece of work (see the `issue-workflow` skill). Planned
+  entries below link to their tracking issue.
 - **`docs/`** — standing source of truth for shipped behavior.
-- **Git history** — archives of each sprint's design decisions via close-out commits.
+- **Git history** — the archive of what changed and why.
+
+When tracked work ships, move its entry to the Completed table with the release link and trim the backlog.
 
 ---
 
 ## Planned Sprints
+
+Each entry links to its tracking issue, which holds the design, acceptance criteria and tasks.
 
 ### Sprint 14 — `margot.yaml` project file and `margot migrate`
 

@@ -11,18 +11,17 @@ Rules for writing and maintaining the MkDocs site under `docs/`.
 - **`docs/`** (MkDocs) is the **standing source of truth for shipped behavior**. Anything that has
   been released is documented here — command contracts, flag tables, exit codes, error messages,
   `margo.yaml` field rules, OCI media types, config layering.
-- **`.kiro/sprints/sprint-N.md`** is **authoritative for in-flight design** — what the dev agent
-  implements against and what "done" is judged by. It is deleted on sprint close-out; git history
-  is the archive.
+- **GitHub issues** are **authoritative for in-flight design** — the spec the dev agent implements
+  against and what "done" is judged by (acceptance criteria). An issue is closed when its work merges;
+  git history is the archive.
 - **`ROADMAP.md`** is the **forward register** — upcoming features, fixes, ideas, and backlog. A
   queue of intent, not a spec.
 
-When a doc page and `docs/` disagree with a sprint file, the sprint file governs behavior not yet
-shipped; the docs page governs everything that has shipped. After a sprint closes, docs must be
-updated to reflect the shipped behavior.
+When `docs/` and an open issue disagree, the issue governs behavior not yet shipped; `docs/` governs
+everything that has shipped. When the work ships, docs must be updated to reflect the shipped behavior.
 
-New user-facing behavior: write the sprint design in `.kiro/sprints/sprint-N.md` first; update
-`docs/` as part of the sprint close-out (before or at merge).
+New user-facing behavior: write the design in the issue first; update `docs/` as part of the same
+work (before or at merge).
 
 `.kiro/steering/oci-media-types.md` governs OCI media-type strings — use it for any code samples
 in docs (e.g. media type strings, CLI output). Don't invent conventions the code doesn't follow.

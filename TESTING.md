@@ -1,6 +1,6 @@
 # margot — Testing Plan
 
-All behavior documented in [docs/](https://karnarokepoch.github.io/margot/) and defined in the active sprint file must have test coverage.
+All behavior documented in [docs/](https://karnarokepoch.github.io/margot/) and defined in the acceptance criteria of its issue must have test coverage.
 
 ---
 

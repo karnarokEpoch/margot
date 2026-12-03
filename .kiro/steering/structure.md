@@ -19,8 +19,8 @@ description: >
   - `schemas/` holds vendored schema data.
 - `tests/unit/`, `tests/integration/`, `tests/e2e/` — tests by scope; shared fixtures live under `tests/fixtures/`.
 - `docs/` and `mkdocs.yml` — public MkDocs site.
-- `.kiro/agents/`, `.kiro/skills/`, `.kiro/steering/`, and `.kiro/sprints/` — local agent configuration, on-demand
-  procedures, persistent guidance, and approved plans.
+- `.kiro/agents/`, `.kiro/skills/`, and `.kiro/steering/` — local agent configuration, on-demand procedures, and
+  persistent guidance. Plans and specs live in GitHub issues, not in the repository.
 - `TESTING.md`, `ROADMAP.md`, and `CONTRIBUTING.md` — test strategy, forward register, and contributor workflow.
 
 ## Organisation rules
