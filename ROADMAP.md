@@ -27,8 +27,8 @@ nothing left behind when migrating in place. (5) `margot migrate --components` d
 compose/quadlet components 1:1 as variants and organises their sources into `compose/` /
 `quadlet/` (local `pull -r` archives first, registry otherwise; safe extraction; one
 repository per type unless `--all-repositories`; helm warned, not representable). Depends on
-Sprints 11, 12 and 13 (`margot install` is swept in the rename). Full plan at
-[`.kiro/sprints/sprint-14.md`](.kiro/sprints/sprint-14.md).
+Sprints 11, 12 and 13 (`margot install` is swept in the rename). Tracked in
+[issue #134](https://github.com/karnarokEpoch/margot/issues/134) (children #135–#139).
 
 ### Sprint 15 — Helm components: build and push
 
