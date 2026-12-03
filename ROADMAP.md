@@ -64,7 +64,7 @@ private registry that works with `podman pull` also works with margot's registry
 host, the `*.crt` files are added to the trust for that registry's connections only, through an
 in-memory `SSLContext` on a small `requests` adapter (no temp bundle file, no `httpx` migration).
 Automatic only: no flag, env var or setting. Client certificates are deferred (see Backlog).
-Independent of Sprints 11–16. Full plan at [`.kiro/sprints/sprint-17.md`](.kiro/sprints/sprint-17.md).
+Independent of Sprints 11–16. Tracked in [issue #133](https://github.com/karnarokEpoch/margot/issues/133).
 
 ---
 
