@@ -85,4 +85,4 @@ fix import style. Do not run proactively during unrelated feature or bugfix work
 - Delegate implementation to `python-dev` — this skill does not write code directly.
 - A trigger is not done until its verification command passes clean and the fix is
   committed (conventional commit format), matching the repo's definition-of-done
-  pattern used elsewhere (sprints, TODO fixes).
+  pattern used elsewhere (issues, TODO fixes).
