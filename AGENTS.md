@@ -13,7 +13,7 @@ stays pure.
 - [TESTING.md](TESTING.md) — test strategy and coverage requirements.
 
 **Authority chain:** `ROADMAP.md` (future, coarse) → GitHub issues (live spec and state of in-flight work, see
-`issue-workflow`) → `docs/` (shipped behavior).
+`issues.md`) → `docs/` (shipped behavior).
 
 ## Route work to the right agent
 
@@ -32,8 +32,6 @@ with `python-dev`, and public-site changes with `docs-writer`.
   Ruff, coverage, or import-style improvement.
 - **`fix-todos`** (`.kiro/skills/fix-todos/SKILL.md`) — use only for explicitly requested TODO discovery, triage, or
   fixes.
-- **`issue-workflow`** (global skill, `~/.kiro/skills/issue-workflow/SKILL.md`) — use only when creating, picking,
-  starting, tracking, unblocking, reviewing, or reporting on forge issues.
 - **`agent-workspace`** (`.kiro/skills/agent-workspace/SKILL.md`) — use only when splitting issues into parallel
   `.wk-<name>/` git worktrees and orchestrating multi-agent work across them; not for single-branch tasks.
 
@@ -43,5 +41,6 @@ with `python-dev`, and public-site changes with `docs-writer`.
 - `rich-rendering.md` — safe and faithful rendering of externally supplied data.
 - `oci-media-types.md` — canonical OCI and Docker media-type constants.
 - `documentation.md` — MkDocs authority, style, and verification rules.
+- `issues.md` — GitHub issue workflow: live spec, labels, human gates, risk routing, and branch/commit rules.
 
 These files own detailed procedures. Do not duplicate them here; update their source of truth when policy changes.

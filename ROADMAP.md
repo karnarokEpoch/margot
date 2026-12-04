@@ -5,7 +5,7 @@ Forward register: planned features, fixes to make, ideas, and backlog. A queue o
 The authority model:
 
 - **ROADMAP.md** (this file) — what to build next, at a coarse level.
-- **GitHub issues** — the live spec and state of each piece of work (see the `issue-workflow` skill). Planned
+- **GitHub issues** — the live spec and state of each piece of work (see `.kiro/steering/issues.md`). Planned
   entries below link to their tracking issue.
 - **`docs/`** — standing source of truth for shipped behavior.
 - **Git history** — the archive of what changed and why.
