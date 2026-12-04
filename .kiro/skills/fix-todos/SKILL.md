@@ -26,8 +26,8 @@ this workflow proactively on unrelated planning or implementation requests.
 3. **If a TODO is ambiguous, or its fix implies a design decision (API shape, new
    dependency, behavior change, breaking change), stop and ask the user before
    proceeding.** Do not guess intent and do not delegate a design decision to the dev
-   agent — that decision is the user's to make, the same way sprint planning decisions
-   in this repo are locked with the user first.
+   agent — that decision is the user's to make, the same way issue specs
+   in this repo are approved by the owner first.
 4. Group related, unambiguous TODOs (same file, same feature) into a single plan rather
    than one-off patches.
 5. Build a short plan per group: what changes, which files, what test proves it's done.
@@ -42,10 +42,10 @@ this workflow proactively on unrelated planning or implementation requests.
 - Correct format is `# TODO(kiro): ...` (ruff TD002) — bare `# TODO:` must be fixed to
   include an author tag, not just left as-is.
 - A TODO is not "done" until removed from source and its fix is committed — matching
-  the sprint definition-of-done rule ("No `# TODO` markers left from this sprint's work").
+  the usual issue acceptance criterion ("no `# TODO` markers left from this work").
 
 ## Scope
 
 Source and test files only (`src/`, `tests/`). Do not treat TODO-shaped text inside
-`.kiro/steering/*.md` or sprint docs as code TODOs to fix — those are conventions
+`.kiro/steering/*.md` or planning docs as code TODOs to fix — those are conventions
 references, not action items.

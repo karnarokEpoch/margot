@@ -78,7 +78,7 @@ shapes:
 
 Reserved for a future semantic/coherence validation pass, and useful today for
 `margot describe`, which is specified to render exactly this kind of mess faithfully
-rather than judge it (see `.kiro/sprints/sprint-7.md`).
+rather than judge it (see `docs/commands/describe.md`).
 
 - **Schema A:** 0 findings.
 - **Schema B:** 2 warnings (`catalog.application`, `catalog.author` recommended), 0

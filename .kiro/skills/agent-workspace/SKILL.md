@@ -1,7 +1,7 @@
 ---
 name: agent-workspace
 description: >
-  Orchestrate parallel agent work across isolated git worktrees. Split a validated sprint
+  Orchestrate parallel agent work across isolated git worktrees. Split a validated plan
   into item → branch → `.wk-<name>/` worktree, then create worktrees, launch a dev agent
   into each, and (after review) push and tear down. Use only when setting up or coordinating
   multi-agent parallel work in worktrees, or when an agent must understand it is operating
@@ -13,7 +13,7 @@ description: >
 ## When to use
 
 Only when:
-- Splitting a validated sprint into parallel items, each on its own branch + worktree.
+- Splitting a validated plan (one or more issues) into parallel items, each on its own branch + worktree.
 - Creating, launching agents into, pushing, or tearing down `.wk-<name>/` worktrees.
 - An agent needs to understand it is operating **inside** a dedicated `.wk-` worktree and must stay there.
 
@@ -23,7 +23,7 @@ Do **not** run this workflow for a single-branch task, during ordinary doc/code 
 
 # Parallel Worktree Orchestration
 
-Run multiple items from a sprint in parallel, each in its own git worktree on its own branch, so concurrent work never collides. The **planner** sets up and dispatches; **dev agents** work in-folder and commit; the **owner** gates the flow twice and owns PR/merge.
+Run multiple items from a plan (typically one issue each) in parallel, each in its own git worktree on its own branch, so concurrent work never collides. The **planner** sets up and dispatches; **dev agents** work in-folder and commit; the **owner** gates the flow twice and owns PR/merge.
 
 ## Concept
 
@@ -31,7 +31,7 @@ A `.wk-<name>/` directory is a **git worktree** — a full, independent checkout
 
 - Is on **its own branch** and can be at a **different commit** than the parent checkout. Never assume parity — a worktree branched earlier may hold stale files (e.g. a pre-retirement `FEATURES.md`). Act on the worktree's own tree, not the parent's state.
 - Has its **own `.venv`** — `uv run` / `make` inside a worktree use *that* worktree's environment. Run `uv sync` once after creating it.
-- Isolates one item/task and (typically) one agent, so parallel work on different sprint items stays independent.
+- Isolates one item/task and (typically) one agent, so parallel work on different items stays independent.
 
 One item → one branch → one `.wk-<name>/` → one agent.
 
@@ -71,7 +71,7 @@ owner: open PR onto the release branch, review, merge
 
 ### 1. Propose the split (planner)
 
-Decompose the validated sprint into items. Present a table mapping each to a branch and worktree, e.g.:
+Decompose the validated plan into items (typically one issue each). Present a table mapping each to a branch and worktree, e.g.:
 
 | Item | Type | Branch | Worktree |
 |---|---|---|---|
@@ -94,11 +94,11 @@ git worktree add -b <branch> .wk-<name>
 uv sync --directory .wk-<name>
 ```
 
-Then launch a dev agent scoped to that worktree, instructing it to work **only** inside `.wk-<name>/` and to follow the `sprint-workflow` skill's per-task commit rule.
+Then launch a dev agent scoped to that worktree, instructing it to work **only** inside `.wk-<name>/` and to follow the per-task commit rule of `.kiro/steering/issues.md`.
 
 ### 4. Implement (dev agent, inside its worktree)
 
-The dev agent follows the sprint file as authoritative design, implements its assigned item, and commits **one or more commits per task** (see `sprint-workflow`). It stops at commit — see agent rules below.
+The dev agent follows the issue (the live spec) as authoritative design, implements its assigned item, and commits **one or more commits per task** (see `.kiro/steering/issues.md`). It stops at commit — see agent rules below.
 
 ### 5. GATE 2 — owner reviews
 
@@ -142,7 +142,7 @@ A dev agent launched into `.wk-<name>/`:
 
 - Operates **only** within its assigned `.wk-<name>/`. Never reads, writes, or `cd`s into a sibling `.wk-*` worktree or back into the parent checkout.
 - Uses **this worktree's** environment: `uv run <cmd>` / `make` resolve to `.wk-<name>/.venv`. Never a global tool.
-- Commits per task with conventional-commit messages (`sprint-workflow` rule) — one or more commits per task, no bulk commit.
+- Commits per task with conventional-commit messages (`.kiro/steering/issues.md` rule) — one or more commits per task, no bulk commit.
 - **Must not** run `git worktree add`/`remove`, create branches, `git push`, or open/merge PRs. Commit is its boundary; it hands back to the planner.
 - Treats the worktree's own tree as ground truth — does not assume parity with the parent repo (a behind branch may carry stale files).
 
@@ -156,6 +156,6 @@ A dev agent launched into `.wk-<name>/`:
 
 ## See also
 
-- `sprint-workflow` skill — the process loop this feeds into; per-task commit rule; the release/close-out boundary.
+- `.kiro/steering/issues.md` — the issue lifecycle this feeds into: live spec, labels, gates, per-task commits, draft PR.
 - `.gitignore` — `.wk-*/` keeps all worktrees out of the parent's tracked state.
 - `CONTRIBUTING.md` — branch/PR/CI mechanics and commit conventions.

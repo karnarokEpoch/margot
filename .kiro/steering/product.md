@@ -28,4 +28,4 @@ margo application artifacts plus compose and quadlet components. `verify` is a s
 read-only human review view; `install` places one quadlet deployment profile on the local host (it never starts a
 service).
 
-`docs/` (MkDocs) is the standing source of truth for shipped behavior. `ROADMAP.md` is authoritative for planned work and sequencing. When a release is being built, `.kiro/sprints/sprint-N.md` is the authoritative design for that sprint's features.
+`docs/` (MkDocs) is the standing source of truth for shipped behavior. `ROADMAP.md` is authoritative for planned work and sequencing. The design and state of in-flight work live in GitHub issues (see `.kiro/steering/issues.md`).

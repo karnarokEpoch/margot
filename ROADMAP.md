@@ -4,14 +4,19 @@ Forward register: planned features, fixes to make, ideas, and backlog. A queue o
 
 The authority model:
 
-- **ROADMAP.md** (this file) — what to build next.
-- **`.kiro/sprints/sprint-N.md`** — authoritative design while a release is being built; deleted on close-out.
+- **ROADMAP.md** (this file) — what to build next, at a coarse level.
+- **GitHub issues** — the live spec and state of each piece of work (see `.kiro/steering/issues.md`). Planned
+  entries below link to their tracking issue.
 - **`docs/`** — standing source of truth for shipped behavior.
-- **Git history** — archives of each sprint's design decisions via close-out commits.
+- **Git history** — the archive of what changed and why.
+
+When tracked work ships, move its entry to the Completed table with the release link and trim the backlog.
 
 ---
 
 ## Planned Sprints
+
+Each entry links to its tracking issue, which holds the design, acceptance criteria and tasks.
 
 ### Sprint 14 — `margot.yaml` project file and `margot migrate`
 
@@ -27,8 +32,8 @@ nothing left behind when migrating in place. (5) `margot migrate --components` d
 compose/quadlet components 1:1 as variants and organises their sources into `compose/` /
 `quadlet/` (local `pull -r` archives first, registry otherwise; safe extraction; one
 repository per type unless `--all-repositories`; helm warned, not representable). Depends on
-Sprints 11, 12 and 13 (`margot install` is swept in the rename). Full plan at
-[`.kiro/sprints/sprint-14.md`](.kiro/sprints/sprint-14.md).
+Sprints 11, 12 and 13 (`margot install` is swept in the rename). Tracked in
+[issue #134](https://github.com/karnarokEpoch/margot/issues/134) (children #135–#139).
 
 ### Sprint 15 — Helm components: build and push
 
@@ -43,16 +48,16 @@ compares helm's own `Pushed:` reference with the expected `repository:tag` after
 reports a mismatch. `describe` and `verify` also gain a first project-level check (helm component
 `name` vs the project's `Chart.yaml` name). Also
 ships a second container image that contains helm, and a CI job that tests Helm 3 and Helm 4.
-Depends on Sprint 14 (project file rename). Full plan at
-[`.kiro/sprints/sprint-15.md`](.kiro/sprints/sprint-15.md).
+Depends on Sprint 14 (project file rename). Tracked in
+[issue #140](https://github.com/karnarokEpoch/margot/issues/140) (children #141–#146).
 
 ### Sprint 16 — Helm charts on the pull side
 
 Detects Helm charts from the manifest's config/layer media types (they set no `artifactType`),
 so `pull` stops refusing them, `pull --recursive` follows helm components instead of warning,
 and `margot package` can bundle built helm archives. No `helm` binary needed. Images referenced
-only inside a chart are not bundled (documented limitation). Depends on Sprint 15. Full plan at
-[`.kiro/sprints/sprint-16.md`](.kiro/sprints/sprint-16.md).
+only inside a chart are not bundled (documented limitation). Depends on Sprint 15. Tracked in
+[issue #147](https://github.com/karnarokEpoch/margot/issues/147) (children #148–#150).
 
 ### Sprint 17 — OS trust store and per-registry CA trust from `certs.d`
 
@@ -64,7 +69,7 @@ private registry that works with `podman pull` also works with margot's registry
 host, the `*.crt` files are added to the trust for that registry's connections only, through an
 in-memory `SSLContext` on a small `requests` adapter (no temp bundle file, no `httpx` migration).
 Automatic only: no flag, env var or setting. Client certificates are deferred (see Backlog).
-Independent of Sprints 11–16. Full plan at [`.kiro/sprints/sprint-17.md`](.kiro/sprints/sprint-17.md).
+Independent of Sprints 11–16. Tracked in [issue #133](https://github.com/karnarokEpoch/margot/issues/133).
 
 ---
 
@@ -78,14 +83,14 @@ Unordered within groups; sequencing decided at sprint planning.
   option, no prompt without `--password-stdin`, and `--password-stdin` on a terminal blocks until Ctrl-D
   while echoing the typed password (the docs even promise a prompt that does not exist). Plan: add
   `--password` (insecure, warns; mutually exclusive with `--password-stdin`) and a hidden prompt on a
-  terminal. Full plan at
-  [`.kiro/sprints/fix-auth-login-password.md`](.kiro/sprints/fix-auth-login-password.md).
+  terminal. Tracked in
+  [issue #132](https://github.com/karnarokEpoch/margot/issues/132).
 - **fix:** variant version build metadata is not built from the component name. A variant without
   `version` gets `<version>+<type>-<variant.name>` (tag `1.1.3_quadlet-with-bis`) while its Margo
   component name is `variants[].component` (`bhdo-quadlet-with-bis`). Plan: derive the metadata from the
   component (`<version>+<component>`), through one shared helper instead of four copies. Breaks the
-  default tag of existing variant projects. Full plan at
-  [`.kiro/sprints/fix-variant-version-from-component.md`](.kiro/sprints/fix-variant-version-from-component.md).
+  default tag of existing variant projects. Tracked in
+  [issue #131](https://github.com/karnarokEpoch/margot/issues/131).
 - **fix:** registry HTTP 401 without a `WWW-Authenticate` header exits 3, not 4. oras-py raises a plain
   `ValueError` before `_check_200_response`, so the shared remote path maps it to exit 3 (429 responses
   fail the same way). Fix in `infra/oci.py`.
@@ -107,7 +112,7 @@ Unordered within groups; sequencing decided at sprint planning.
 ### More artifact types
 
 - `pull` already detects margo, compose and quadlet via `artifactType`; `fetch` prints the
-  raw manifest for anything. Helm chart detection is scheduled in Sprint 16. Remaining: detect
+  raw manifest for anything. Helm chart detection is tracked in [issue #147](https://github.com/karnarokEpoch/margot/issues/147). Remaining: detect
   plain image artifacts — extend `PackageType` (no `IMAGE` member today) with per-type handling
   and display.
 
