@@ -8,12 +8,12 @@ For the flag reference, see [`margot auth`](../commands/auth.md).
 ## Which commands require authentication
 
 - **`margot push`** requires valid registry credentials. Pushing fails immediately if no
-  credentials are present or if they have expired.
+    credentials are present or if they have expired.
 - **`margot pull`** and **`margot fetch`** work anonymously — they never use stored
-  credentials. Passing `--username` / `--password-stdin` is not supported by these
-  commands.
+    credentials. Passing `--username` / `--password-stdin` is not supported by these
+    commands.
 - **`margot build`**, **`margot verify`**, and **`margot describe`** are entirely local —
-  no registry contact at all.
+    no registry contact at all.
 
 ## Logging in
 
@@ -27,8 +27,10 @@ margot delegates the OCI auth challenge-response flow to oras-py. Credentials ar
 in the configured credential store (same as Docker/Podman), so logins you've already
 done with Docker or Podman are visible to margot.
 
-If you prefer not to pass the password via stdin, omitting `--password-stdin` prompts
-you interactively.
+If stdin is a terminal, omitting `--password-stdin` (or passing it on the terminal) shows
+a hidden `Password:` prompt on stderr — input is not echoed and Enter submits. For scripted
+use, pipe the credential with `--password-stdin` or pass it with `--password VALUE` (insecure:
+the value is visible in shell history and process lists).
 
 ### AWS ECR
 
@@ -71,9 +73,9 @@ first:
 
 - **More than 1 hour remaining:** proceeds normally.
 - **Less than 1 hour remaining:** prints a warning and proceeds. You can still push, but
-  refreshing now avoids a failure mid-build later.
+    refreshing now avoids a failure mid-build later.
 - **Expired:** fails immediately with a message and a `margot auth login` hint. Nothing
-  is pushed.
+    is pushed.
 
 ### Checking status proactively
 
