@@ -14,20 +14,44 @@ nginx-quadlet/
     └── nginx.container
 ```
 
+The `bash` tabs below create `nginx-quadlet/` under your current directory. Run each tab from the same parent directory.
+
+<!-- markdownlint-disable MD046 -->
+
 ## margo.yaml
 
-```yaml
-apiVersion: v1
-id: com-example-nginx
-name: nginx
-version: "1.0.0"
-appVersion: "1.27.0"
-description: "NGINX web server deployed via Quadlet"
-repository: public.ecr.aws/g2n4p2m7/margo
+=== "Raw file"
 
-quadlet:
-  version: 1.0.0+quadlet
-```
+    ```yaml
+    apiVersion: v1
+    id: com-example-nginx
+    name: nginx
+    version: "1.0.0"
+    appVersion: "1.27.0"
+    description: "NGINX web server deployed via Quadlet"
+    repository: public.ecr.aws/g2n4p2m7/margo
+
+    quadlet:
+      version: 1.0.0+quadlet
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p nginx-quadlet
+    cat > nginx-quadlet/margo.yaml <<'EOF'
+    apiVersion: v1
+    id: com-example-nginx
+    name: nginx
+    version: "1.0.0"
+    appVersion: "1.27.0"
+    description: "NGINX web server deployed via Quadlet"
+    repository: public.ecr.aws/g2n4p2m7/margo
+
+    quadlet:
+      version: 1.0.0+quadlet
+    EOF
+    ```
 
 No `variants` — the `quadlet/` directory is built as a single artifact. The `+quadlet` build metadata suffix
 prevents tag collision with the margo artifact (which uses the root `version` as its tag).
@@ -39,27 +63,56 @@ prevents tag collision with the margo artifact (which uses the root `version` as
 
 ## app.yaml.jinja
 
-```yaml+jinja
-apiVersion: v1
-kind: ApplicationDescription
-id: {{ manifest.id }}
-metadata:
-  name: NGINX
-  description: {{ manifest.description }}
-  version: {{ manifest.version }}
-  catalog:
-    organization:
-      - name: "Margot"
-        site: "https://karnarokepoch.github.io/margot/"
-deploymentProfiles:
-  - type: quadlet
-    id: {{ manifest.id }}-quadlet
-    components:
-      - name: {{ manifest.quadlet.component }}
-        properties:
-          repository: oci://{{ manifest.quadlet.repository }}
-          revision: {{ manifest.quadlet.tag }}
-```
+=== "Raw file"
+
+    ```yaml+jinja
+    apiVersion: v1
+    kind: ApplicationDescription
+    id: {{ manifest.id }}
+    metadata:
+      name: NGINX
+      description: {{ manifest.description }}
+      version: {{ manifest.version }}
+      catalog:
+        organization:
+          - name: "Margot"
+            site: "https://karnarokepoch.github.io/margot/"
+    deploymentProfiles:
+      - type: quadlet
+        id: {{ manifest.id }}-quadlet
+        components:
+          - name: {{ manifest.quadlet.component }}
+            properties:
+              repository: oci://{{ manifest.quadlet.repository }}
+              revision: {{ manifest.quadlet.tag }}
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p nginx-quadlet/margo
+    cat > nginx-quadlet/margo/app.yaml.jinja <<'EOF'
+    apiVersion: v1
+    kind: ApplicationDescription
+    id: {{ manifest.id }}
+    metadata:
+      name: NGINX
+      description: {{ manifest.description }}
+      version: {{ manifest.version }}
+      catalog:
+        organization:
+          - name: "Margot"
+            site: "https://karnarokepoch.github.io/margot/"
+    deploymentProfiles:
+      - type: quadlet
+        id: {{ manifest.id }}-quadlet
+        components:
+          - name: {{ manifest.quadlet.component }}
+            properties:
+              repository: oci://{{ manifest.quadlet.repository }}
+              revision: {{ manifest.quadlet.tag }}
+    EOF
+    ```
 
 At build time:
 
@@ -75,18 +128,39 @@ At build time:
 
 ### nginx.container
 
-```ini
-[Container]
-Image=docker.io/library/nginx:1.27.0
-PublishPort=8080:80
+=== "Raw file"
 
-[Install]
-WantedBy=default.target
-```
+    ```ini
+    [Container]
+    Image=docker.io/library/nginx:1.27.0
+    PublishPort=8080:80
+
+    [Install]
+    WantedBy=default.target
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p nginx-quadlet/quadlet
+    cat > nginx-quadlet/quadlet/nginx.container <<'EOF'
+    [Container]
+    Image=docker.io/library/nginx:1.27.0
+    PublishPort=8080:80
+
+    [Install]
+    WantedBy=default.target
+    EOF
+    ```
+
+<!-- markdownlint-enable MD046 -->
 
 ## Build and push
 
+Run these commands from the parent directory containing `nginx-quadlet/`:
+
 ```bash
+cd nginx-quadlet
 margot build
 margot push
 ```
