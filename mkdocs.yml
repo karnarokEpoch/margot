@@ -3,6 +3,9 @@ site_description: Developer CLI for building and publishing Margo application pa
 repo_url: https://github.com/karnarokEpoch/margot
 repo_name: karnarokEpoch/margot
 
+exclude_docs: |
+  /_examples/
+
 theme:
   name: material
   logo: icon.png
@@ -22,6 +25,7 @@ theme:
     - navigation.instant
     - navigation.tracking
     - content.code.copy
+    - content.tabs.link
 
 nav:
   - Home: index.md
@@ -55,6 +59,10 @@ markdown_extensions:
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
+  - pymdownx.snippets:
+      base_path: ["docs"]
+      check_paths: true
+      # Example includes use :1:-2 to omit the trailing blank line added for files ending in a newline.
 
 extra_css:
   - stylesheets/extra.css

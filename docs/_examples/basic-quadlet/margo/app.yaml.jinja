@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ApplicationDescription
+id: {{ manifest.id }}
+metadata:
+  name: NGINX
+  description: {{ manifest.description }}
+  version: {{ manifest.version }}
+  catalog:
+    organization:
+      - name: "Margot"
+        site: "https://karnarokepoch.github.io/margot/"
+deploymentProfiles:
+  - type: quadlet
+    id: {{ manifest.id }}-quadlet
+    components:
+      - name: {{ manifest.quadlet.component }}
+        properties:
+          repository: oci://{{ manifest.quadlet.repository }}
+          revision: {{ manifest.quadlet.tag }}

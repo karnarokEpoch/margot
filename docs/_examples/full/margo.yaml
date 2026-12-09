@@ -1,0 +1,27 @@
+apiVersion: v1
+id: com-example-web-platform
+name: web-platform
+version: "1.0.0"
+appVersion: "2.1.0"
+description: "NGINX + Apache web platform"
+repository: public.ecr.aws/g2n4p2m7/margo
+annotations:
+  team: platform-engineering
+author:
+  - name: Alice Example
+    email: alice@example.com
+organization:
+  - name: Example Corp
+    site: https://example.com
+
+compose:
+  version: 2.1.0
+  variants:
+    - name: default
+    - name: minimal
+
+quadlet:
+  version: 2.1.0
+  variants:
+    - name: default
+    - name: minimal

@@ -1,0 +1,8 @@
+[Container]
+Image=docker.io/library/httpd:2.4
+PublishPort=8081:80
+Network=web.network
+Volume=%h/.config/containers/systemd/apache-index.html:/usr/local/apache2/htdocs/index.html:ro
+
+[Install]
+WantedBy=default.target

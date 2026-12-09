@@ -8,6 +8,7 @@ no drift between what you run locally and what gets pushed.
 
 ```tree
 myapp-compose/
+├── Containerfile
 ├── margo.yaml
 ├── margo/
 │   └── app.yaml.jinja
@@ -15,49 +16,97 @@ myapp-compose/
     └── compose.yaml
 ```
 
+The `bash` tabs below create `myapp-compose/` under your current directory. Run each tab from the same parent directory.
+The canonical project files live in `docs/_examples/image-search-replace/` in the repository.
+
+<!-- markdownlint-disable MD046 -->
+
+## Containerfile
+
+=== "Raw file"
+
+    ```dockerfile
+    --8<-- "_examples/image-search-replace/Containerfile:1:-2"
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p myapp-compose
+    cat > myapp-compose/Containerfile <<'EOF'
+    --8<-- "_examples/image-search-replace/Containerfile:1:-2"
+    EOF
+    ```
+
 ## Before: run it locally
 
-Build the dev-local image and run the stack exactly as checked in:
+Create the files in the `bash` tabs below, then build the dev-local image and run the stack exactly as checked in:
 
 ```bash
+cd myapp-compose
 podman build -t localhost/myapp:dev .
 docker compose -f compose/compose.yaml up
 ```
 
 ## compose/compose.yaml
 
-```yaml
-services:
-  myapp:
-    image: localhost/myapp:dev
-    ports:
-      - "8080:8080"
-```
+=== "Raw file"
+
+    ```yaml
+    --8<-- "_examples/image-search-replace/compose/compose.yaml:1:-2"
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p myapp-compose/compose
+    cat > myapp-compose/compose/compose.yaml <<'EOF'
+    --8<-- "_examples/image-search-replace/compose/compose.yaml:1:-2"
+    EOF
+    ```
 
 `localhost/myapp:dev` is a literal, runnable image reference — not a placeholder. This is the contract:
 source files under `compose/` must work locally without any margot involvement.
 
+## margo/app.yaml.jinja
+
+=== "Raw file"
+
+    ```yaml+jinja
+    --8<-- "_examples/image-search-replace/margo/app.yaml.jinja:1:-2"
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p myapp-compose/margo
+    cat > myapp-compose/margo/app.yaml.jinja <<'EOF'
+    --8<-- "_examples/image-search-replace/margo/app.yaml.jinja:1:-2"
+    EOF
+    ```
+
 ## margo.yaml
 
-```yaml
-apiVersion: v1
-id: com-example-myapp
-name: myapp
-version: "1.0.0"
-appVersion: "2.3.1"
-description: "myapp deployed via Compose"
-repository: public.ecr.aws/g2n4p2m7/margo
+=== "Raw file"
 
-compose:
-  version: 1.0.0
-  image:
-    search: "localhost/myapp:dev"
-    replace: "public.ecr.aws/g2n4p2m7/myapp:{{ manifest.appVersion }}"
-```
+    ```yaml
+    --8<-- "_examples/image-search-replace/margo.yaml:1:-2"
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p myapp-compose
+    cat > myapp-compose/margo.yaml <<'EOF'
+    --8<-- "_examples/image-search-replace/margo.yaml:1:-2"
+    EOF
+    ```
+
+<!-- markdownlint-enable MD046 -->
 
 - `search` — the literal string as it appears in `compose/compose.yaml`.
 - `replace` — a Jinja2 template rendered from the same [template context](../templating.md#template-context-reference)
-  used for `app.yaml.jinja`. `{{ manifest.appVersion }}` resolves to `2.3.1`.
+    used for `app.yaml.jinja`. `{{ manifest.appVersion }}` resolves to `2.3.1`.
 
 Because `replace` is a template rather than a static string, bumping `appVersion` in `margo.yaml`
 is the *only* edit needed to point every artifact at the new image tag — the `image` block itself
@@ -66,6 +115,7 @@ never needs to change.
 ## Build
 
 ```bash
+cd myapp-compose
 margot build
 ```
 
@@ -74,13 +124,16 @@ margot copies `compose/` to a temp dir, substitutes manifest placeholders, rende
 
 ```text
 .dist/
-└── 1.0.0/
-    └── myapp-1.0.0.tgz
+├── 1.0.0/
+│   └── margo/
+│       └── app.yaml
+└── 1.0.0_compose/
+    └── myapp-1.0.0_compose.tgz
 ```
 
 ## After: what's inside `.dist`
 
-The archived `compose.yaml` inside `myapp-1.0.0.tgz` — note `localhost/myapp:dev` is gone:
+The archived `compose.yaml` inside `myapp-1.0.0_compose.tgz` — note `localhost/myapp:dev` is gone:
 
 ```yaml
 services:
@@ -99,11 +152,16 @@ against `localhost/myapp:dev`) keeps working after `margot build` runs.
 `margot push` reads the same `.dist/` layout `margot build` produced — no separate step needed:
 
 ```bash
+cd myapp-compose
 margot push
 ```
 
-This pushes the tarball to `public.ecr.aws/g2n4p2m7/margo:1.0.0` with artifact type
-`application/vnd.org.margo.component.compose+json`.
+This pushes two OCI artifacts at `public.ecr.aws/g2n4p2m7/margo`:
+
+| Tag             | Artifact type                                      |
+| --------------- | -------------------------------------------------- |
+| `1.0.0`         | `application/vnd.margo.app.v1+json`                |
+| `1.0.0_compose` | `application/vnd.org.margo.component.compose+json` |
 
 ## Bumping the version — no `image` edits needed
 
@@ -124,7 +182,7 @@ component-level one — it does not merge:
 
 ```yaml
 compose:
-  version: 1.0.0
+  version: 1.0.0+compose
   image:
     search: "localhost/myapp:dev"
     replace: "public.ecr.aws/g2n4p2m7/myapp:{{ manifest.appVersion }}"
