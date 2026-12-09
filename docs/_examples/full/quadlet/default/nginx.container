@@ -1,0 +1,11 @@
+[Container]
+Image=docker.io/library/nginx:1.27.0
+PublishPort=${NGINX_PORT}:80
+Network=web.network
+Volume=%h/.config/containers/systemd/nginx-index.html:/usr/share/nginx/html/index.html:ro
+
+[Service]
+Environment=NGINX_PORT=8080
+
+[Install]
+WantedBy=default.target

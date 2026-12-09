@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: ApplicationDescription
+id: {{ manifest.id }}
+metadata:
+  name: Web Platform
+  description: {{ manifest.description }}
+  version: {{ manifest.version }}
+  catalog:
+    application:
+      icon: ./resources/icon.png
+      descriptionFile: ./resources/description.md
+      tags: ["web", "reverse-proxy"]
+    organization:
+{%- for org in manifest.organization %}
+      - name: {{ org.name }}
+        site: {{ org.site }}
+{%- endfor %}
+
+deploymentProfiles:
+  - type: helm
+    id: {{ manifest.id }}-helm
+    components:
+      - name: nginx
+        properties:
+          repository: oci://registry-1.docker.io/bitnamicharts/nginx
+          revision: 25.0.15
+      - name: apache
+        properties:
+          repository: oci://registry-1.docker.io/bitnamicharts/apache
+          revision: 11.4.29
+{%- for v in manifest.compose.variants %}
+  - type: compose
+    id: {{ manifest.id }}-compose-{{ v.name }}
+    components:
+      - name: {{ v.component }}
+        properties:
+          repository: oci://{{ v.repository }}
+          revision: {{ v.tag }}
+{%- endfor %}
+{%- for v in manifest.quadlet.variants %}
+  - type: quadlet
+    id: {{ manifest.id }}-quadlet-{{ v.name }}
+    components:
+      - name: {{ v.component }}
+        properties:
+          repository: oci://{{ v.repository }}
+          revision: {{ v.tag }}
+{%- endfor %}
+
+parameters:
+  nginxPort:
+    value: 8080
+    targets:
+      - pointer: NGINX_PORT
+        components:
+{%- for v in manifest.compose.variants + manifest.quadlet.variants %}
+          - {{ v.component }}
+{%- endfor %}
+
+configuration:
+  sections:
+    - name: Networking
+      settings:
+        - parameter: nginxPort
+          name: NGINX Port
+          description: Host port the NGINX component listens on.
+          schema: portSchema
+  schema:
+    - name: portSchema
+      dataType: integer
+      minValue: 1
+      maxValue: 65535
+      allowEmpty: false

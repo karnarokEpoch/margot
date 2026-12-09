@@ -1,0 +1,13 @@
+apiVersion: v1
+id: com-example-myapp
+name: myapp
+version: "1.0.0"
+appVersion: "2.3.1"
+description: "myapp deployed via Compose"
+repository: public.ecr.aws/g2n4p2m7/margo
+
+compose:
+  version: 1.0.0+compose
+  image:
+    search: "localhost/myapp:dev"
+    replace: "public.ecr.aws/g2n4p2m7/myapp:{{ manifest.appVersion }}"

@@ -1,0 +1,18 @@
+services:
+  nginx:
+    image: docker.io/library/nginx:1.27.0
+    ports:
+      - "${NGINX_PORT:-8080}:80"
+    networks:
+      - web
+
+  apache:
+    image: docker.io/library/httpd:2.4
+    ports:
+      - "8081:80"
+    networks:
+      - web
+
+networks:
+  web:
+    driver: bridge

@@ -37,6 +37,7 @@ The `minimal` quadlet variant uses **symlinks** for shared files (`web.network`,
 resolves symlinks and copies their content — the pushed artifact contains regular files.
 
 The `bash` tabs below create `web-platform/` under your current directory. Run each tab from the same parent directory.
+The canonical project files live in `docs/_examples/full/` in the repository.
 
 <!-- markdownlint-disable MD046 -->
 
@@ -45,33 +46,7 @@ The `bash` tabs below create `web-platform/` under your current directory. Run e
 === "Raw file"
 
     ```yaml
-    apiVersion: v1
-    id: com-example-web-platform
-    name: web-platform
-    version: "1.0.0"
-    appVersion: "2.1.0"
-    description: "NGINX + Apache web platform"
-    repository: public.ecr.aws/g2n4p2m7/margo
-    annotations:
-      team: platform-engineering
-    author:
-      - name: Alice Example
-        email: alice@example.com
-    organization:
-      - name: Example Corp
-        site: https://example.com
-
-    compose:
-      version: 2.1.0
-      variants:
-        - name: default
-        - name: minimal
-
-    quadlet:
-      version: 2.1.0
-      variants:
-        - name: default
-        - name: minimal
+    --8<-- "_examples/full/margo.yaml:1:-2"
     ```
 
 === "bash"
@@ -79,33 +54,7 @@ The `bash` tabs below create `web-platform/` under your current directory. Run e
     ```bash
     mkdir -p web-platform
     cat > web-platform/margo.yaml <<'EOF'
-    apiVersion: v1
-    id: com-example-web-platform
-    name: web-platform
-    version: "1.0.0"
-    appVersion: "2.1.0"
-    description: "NGINX + Apache web platform"
-    repository: public.ecr.aws/g2n4p2m7/margo
-    annotations:
-      team: platform-engineering
-    author:
-      - name: Alice Example
-        email: alice@example.com
-    organization:
-      - name: Example Corp
-        site: https://example.com
-
-    compose:
-      version: 2.1.0
-      variants:
-        - name: default
-        - name: minimal
-
-    quadlet:
-      version: 2.1.0
-      variants:
-        - name: default
-        - name: minimal
+    --8<-- "_examples/full/margo.yaml:1:-2"
     EOF
     ```
 
@@ -125,79 +74,7 @@ No tag collisions, no manual versioning per variant.
 === "Raw file"
 
     ```yaml+jinja
-    apiVersion: v1
-    kind: ApplicationDescription
-    id: {{ manifest.id }}
-    metadata:
-      name: Web Platform
-      description: {{ manifest.description }}
-      version: {{ manifest.version }}
-      catalog:
-        application:
-          icon: ./resources/icon.png
-          descriptionFile: ./resources/description.md
-          tags: ["web", "reverse-proxy"]
-        organization:
-    {%- for org in manifest.organization %}
-          - name: {{ org.name }}
-            site: {{ org.site }}
-    {%- endfor %}
-
-    deploymentProfiles:
-      - type: helm
-        id: {{ manifest.id }}-helm
-        components:
-          - name: nginx
-            properties:
-              repository: oci://registry-1.docker.io/bitnamicharts/nginx
-              revision: 25.0.15
-          - name: apache
-            properties:
-              repository: oci://registry-1.docker.io/bitnamicharts/apache
-              revision: 11.4.29
-    {%- for v in manifest.compose.variants %}
-      - type: compose
-        id: {{ manifest.id }}-compose-{{ v.name }}
-        components:
-          - name: {{ v.component }}
-            properties:
-              repository: oci://{{ v.repository }}
-              revision: {{ v.tag }}
-    {%- endfor %}
-    {%- for v in manifest.quadlet.variants %}
-      - type: quadlet
-        id: {{ manifest.id }}-quadlet-{{ v.name }}
-        components:
-          - name: {{ v.component }}
-            properties:
-              repository: oci://{{ v.repository }}
-              revision: {{ v.tag }}
-    {%- endfor %}
-
-    parameters:
-      nginxPort:
-        value: 8080
-        targets:
-          - pointer: NGINX_PORT
-            components:
-    {%- for v in manifest.compose.variants + manifest.quadlet.variants %}
-              - {{ v.component }}
-    {%- endfor %}
-
-    configuration:
-      sections:
-        - name: Networking
-          settings:
-            - parameter: nginxPort
-              name: NGINX Port
-              description: Host port the NGINX component listens on.
-              schema: portSchema
-      schema:
-        - name: portSchema
-          dataType: integer
-          minValue: 1
-          maxValue: 65535
-          allowEmpty: false
+    --8<-- "_examples/full/margo/app.yaml.jinja:1:-2"
     ```
 
 === "bash"
@@ -205,79 +82,7 @@ No tag collisions, no manual versioning per variant.
     ```bash
     mkdir -p web-platform/margo
     cat > web-platform/margo/app.yaml.jinja <<'EOF'
-    apiVersion: v1
-    kind: ApplicationDescription
-    id: {{ manifest.id }}
-    metadata:
-      name: Web Platform
-      description: {{ manifest.description }}
-      version: {{ manifest.version }}
-      catalog:
-        application:
-          icon: ./resources/icon.png
-          descriptionFile: ./resources/description.md
-          tags: ["web", "reverse-proxy"]
-        organization:
-    {%- for org in manifest.organization %}
-          - name: {{ org.name }}
-            site: {{ org.site }}
-    {%- endfor %}
-
-    deploymentProfiles:
-      - type: helm
-        id: {{ manifest.id }}-helm
-        components:
-          - name: nginx
-            properties:
-              repository: oci://registry-1.docker.io/bitnamicharts/nginx
-              revision: 25.0.15
-          - name: apache
-            properties:
-              repository: oci://registry-1.docker.io/bitnamicharts/apache
-              revision: 11.4.29
-    {%- for v in manifest.compose.variants %}
-      - type: compose
-        id: {{ manifest.id }}-compose-{{ v.name }}
-        components:
-          - name: {{ v.component }}
-            properties:
-              repository: oci://{{ v.repository }}
-              revision: {{ v.tag }}
-    {%- endfor %}
-    {%- for v in manifest.quadlet.variants %}
-      - type: quadlet
-        id: {{ manifest.id }}-quadlet-{{ v.name }}
-        components:
-          - name: {{ v.component }}
-            properties:
-              repository: oci://{{ v.repository }}
-              revision: {{ v.tag }}
-    {%- endfor %}
-
-    parameters:
-      nginxPort:
-        value: 8080
-        targets:
-          - pointer: NGINX_PORT
-            components:
-    {%- for v in manifest.compose.variants + manifest.quadlet.variants %}
-              - {{ v.component }}
-    {%- endfor %}
-
-    configuration:
-      sections:
-        - name: Networking
-          settings:
-            - parameter: nginxPort
-              name: NGINX Port
-              description: Host port the NGINX component listens on.
-              schema: portSchema
-      schema:
-        - name: portSchema
-          dataType: integer
-          minValue: 1
-          maxValue: 65535
-          allowEmpty: false
+    --8<-- "_examples/full/margo/app.yaml.jinja:1:-2"
     EOF
     ```
 
@@ -292,25 +97,41 @@ automatically. At build time, the context resolves to:
 
 ## Resource files
 
-Create the files referenced by `app.yaml.jinja`. They are empty placeholders; replace them with real content
-before publishing:
+These files are placeholders referenced by `app.yaml.jinja`. Replace them with real content before publishing.
 
-=== "Raw files"
+### icon.png
 
-    ```tree
-    margo/resources/
-    ├── icon.png           # empty placeholder
-    └── description.md     # empty placeholder
+=== "Raw file"
+
+    ```text
+    --8<-- "_examples/full/margo/resources/icon.png:1:-2"
     ```
 
 === "bash"
 
     ```bash
     mkdir -p web-platform/margo/resources
-    touch web-platform/margo/resources/icon.png web-platform/margo/resources/description.md
+    cat > web-platform/margo/resources/icon.png <<'EOF'
+    --8<-- "_examples/full/margo/resources/icon.png:1:-2"
+    EOF
     ```
 
-<!-- markdownlint-enable MD046 -->
+### description.md
+
+=== "Raw file"
+
+    ```text
+    --8<-- "_examples/full/margo/resources/description.md:1:-2"
+    ```
+
+=== "bash"
+
+    ```bash
+    mkdir -p web-platform/margo/resources
+    cat > web-platform/margo/resources/description.md <<'EOF'
+    --8<-- "_examples/full/margo/resources/description.md:1:-2"
+    EOF
+    ```
 
 ## Inspect with describe
 
@@ -434,8 +255,6 @@ This is useful when understanding what configuration a specific component needs.
 
 The compose and quadlet components now show their incoming `nginxPort` parameter with its schema details.
 
-<!-- markdownlint-disable MD046 -->
-
 ## Compose files
 
 ### Compose default
@@ -445,24 +264,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
 === "Raw file"
 
     ```yaml
-    services:
-      nginx:
-        image: docker.io/library/nginx:1.27.0
-        ports:
-          - "${NGINX_PORT:-8080}:80"
-        networks:
-          - web
-
-      apache:
-        image: docker.io/library/httpd:2.4
-        ports:
-          - "8081:80"
-        networks:
-          - web
-
-    networks:
-      web:
-        driver: bridge
+    --8<-- "_examples/full/compose/default/compose.yaml:1:-2"
     ```
 
 === "bash"
@@ -470,24 +272,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
     ```bash
     mkdir -p web-platform/compose/default
     cat > web-platform/compose/default/compose.yaml <<'EOF'
-    services:
-      nginx:
-        image: docker.io/library/nginx:1.27.0
-        ports:
-          - "${NGINX_PORT:-8080}:80"
-        networks:
-          - web
-
-      apache:
-        image: docker.io/library/httpd:2.4
-        ports:
-          - "8081:80"
-        networks:
-          - web
-
-    networks:
-      web:
-        driver: bridge
+    --8<-- "_examples/full/compose/default/compose.yaml:1:-2"
     EOF
     ```
 
@@ -496,7 +281,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
 === "Raw file"
 
     ```dotenv
-    NGINX_PORT=8080
+    --8<-- "_examples/full/compose/default/.env:1:-2"
     ```
 
 === "bash"
@@ -504,7 +289,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
     ```bash
     mkdir -p web-platform/compose/default
     cat > web-platform/compose/default/.env <<'EOF'
-    NGINX_PORT=8080
+    --8<-- "_examples/full/compose/default/.env:1:-2"
     EOF
     ```
 
@@ -515,11 +300,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
 === "Raw file"
 
     ```yaml
-    services:
-      nginx:
-        image: docker.io/library/nginx:1.27.0
-        ports:
-          - "${NGINX_PORT:-8080}:80"
+    --8<-- "_examples/full/compose/minimal/compose.yaml:1:-2"
     ```
 
 === "bash"
@@ -527,11 +308,7 @@ The compose and quadlet components now show their incoming `nginxPort` parameter
     ```bash
     mkdir -p web-platform/compose/minimal
     cat > web-platform/compose/minimal/compose.yaml <<'EOF'
-    services:
-      nginx:
-        image: docker.io/library/nginx:1.27.0
-        ports:
-          - "${NGINX_PORT:-8080}:80"
+    --8<-- "_examples/full/compose/minimal/compose.yaml:1:-2"
     EOF
     ```
 
@@ -542,7 +319,7 @@ The minimal variant ships only nginx, no apache.
 === "Raw file"
 
     ```dotenv
-    NGINX_PORT=8080
+    --8<-- "_examples/full/compose/minimal/.env:1:-2"
     ```
 
 === "bash"
@@ -550,7 +327,7 @@ The minimal variant ships only nginx, no apache.
     ```bash
     mkdir -p web-platform/compose/minimal
     cat > web-platform/compose/minimal/.env <<'EOF'
-    NGINX_PORT=8080
+    --8<-- "_examples/full/compose/minimal/.env:1:-2"
     EOF
     ```
 
@@ -568,17 +345,7 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
 === "Raw file"
 
     ```ini
-    [Container]
-    Image=docker.io/library/nginx:1.27.0
-    PublishPort=${NGINX_PORT}:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/nginx-index.html:/usr/share/nginx/html/index.html:ro
-
-    [Service]
-    Environment=NGINX_PORT=8080
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/default/nginx.container:1:-2"
     ```
 
 === "bash"
@@ -586,33 +353,16 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/default
     cat > web-platform/quadlet/default/nginx.container <<'EOF'
-    [Container]
-    Image=docker.io/library/nginx:1.27.0
-    PublishPort=${NGINX_PORT}:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/nginx-index.html:/usr/share/nginx/html/index.html:ro
-
-    [Service]
-    Environment=NGINX_PORT=8080
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/default/nginx.container:1:-2"
     EOF
     ```
 
-#### apache.container
+#### quadlet/default/apache.container
 
 === "Raw file"
 
     ```ini
-    [Container]
-    Image=docker.io/library/httpd:2.4
-    PublishPort=8081:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/apache-index.html:/usr/local/apache2/htdocs/index.html:ro
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/default/apache.container:1:-2"
     ```
 
 === "bash"
@@ -620,25 +370,16 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/default
     cat > web-platform/quadlet/default/apache.container <<'EOF'
-    [Container]
-    Image=docker.io/library/httpd:2.4
-    PublishPort=8081:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/apache-index.html:/usr/local/apache2/htdocs/index.html:ro
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/default/apache.container:1:-2"
     EOF
     ```
 
-#### web.network
+#### quadlet/default/web.network
 
 === "Raw file"
 
     ```ini
-    [Network]
-    Subnet=10.89.1.0/24
-    Gateway=10.89.1.1
+    --8<-- "_examples/full/quadlet/default/web.network:1:-2"
     ```
 
 === "bash"
@@ -646,22 +387,16 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/default
     cat > web-platform/quadlet/default/web.network <<'EOF'
-    [Network]
-    Subnet=10.89.1.0/24
-    Gateway=10.89.1.1
+    --8<-- "_examples/full/quadlet/default/web.network:1:-2"
     EOF
     ```
 
-#### nginx-index.html
+#### quadlet/default/nginx-index.html
 
 === "Raw file"
 
     ```html
-    <!DOCTYPE html>
-    <html>
-    <head><title>NGINX</title></head>
-    <body><h1>Hello from NGINX</h1></body>
-    </html>
+    --8<-- "_examples/full/quadlet/default/nginx-index.html:1:-2"
     ```
 
 === "bash"
@@ -669,24 +404,16 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/default
     cat > web-platform/quadlet/default/nginx-index.html <<'EOF'
-    <!DOCTYPE html>
-    <html>
-    <head><title>NGINX</title></head>
-    <body><h1>Hello from NGINX</h1></body>
-    </html>
+    --8<-- "_examples/full/quadlet/default/nginx-index.html:1:-2"
     EOF
     ```
 
-#### apache-index.html
+#### quadlet/default/apache-index.html
 
 === "Raw file"
 
     ```html
-    <!DOCTYPE html>
-    <html>
-    <head><title>Apache</title></head>
-    <body><h1>Hello from Apache</h1></body>
-    </html>
+    --8<-- "_examples/full/quadlet/default/apache-index.html:1:-2"
     ```
 
 === "bash"
@@ -694,11 +421,7 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/default
     cat > web-platform/quadlet/default/apache-index.html <<'EOF'
-    <!DOCTYPE html>
-    <html>
-    <head><title>Apache</title></head>
-    <body><h1>Hello from Apache</h1></body>
-    </html>
+    --8<-- "_examples/full/quadlet/default/apache-index.html:1:-2"
     EOF
     ```
 
@@ -709,17 +432,7 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
 === "Raw file"
 
     ```ini
-    [Container]
-    Image=docker.io/library/nginx:1.27.0
-    PublishPort=${NGINX_PORT}:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/nginx-index.html:/usr/share/nginx/html/index.html:ro
-
-    [Service]
-    Environment=NGINX_PORT=8080
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/minimal/nginx.container:1:-2"
     ```
 
 === "bash"
@@ -727,17 +440,7 @@ When installed with [`margot install`](../commands/install.md), a `50-margot-par
     ```bash
     mkdir -p web-platform/quadlet/minimal
     cat > web-platform/quadlet/minimal/nginx.container <<'EOF'
-    [Container]
-    Image=docker.io/library/nginx:1.27.0
-    PublishPort=${NGINX_PORT}:80
-    Network=web.network
-    Volume=%h/.config/containers/systemd/nginx-index.html:/usr/share/nginx/html/index.html:ro
-
-    [Service]
-    Environment=NGINX_PORT=8080
-
-    [Install]
-    WantedBy=default.target
+    --8<-- "_examples/full/quadlet/minimal/nginx.container:1:-2"
     EOF
     ```
 

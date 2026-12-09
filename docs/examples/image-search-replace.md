@@ -17,6 +17,7 @@ myapp-compose/
 ```
 
 The `bash` tabs below create `myapp-compose/` under your current directory. Run each tab from the same parent directory.
+The canonical project files live in `docs/_examples/image-search-replace/` in the repository.
 
 <!-- markdownlint-disable MD046 -->
 
@@ -25,11 +26,7 @@ The `bash` tabs below create `myapp-compose/` under your current directory. Run 
 === "Raw file"
 
     ```dockerfile
-    FROM docker.io/library/nginx:1.27.0
-    RUN sed -i \
-        -e 's/listen       80;/listen       8080;/' \
-        -e 's/listen  \[::\]:80;/listen  [::]:8080;/' \
-        /etc/nginx/conf.d/default.conf
+    --8<-- "_examples/image-search-replace/Containerfile:1:-2"
     ```
 
 === "bash"
@@ -37,11 +34,7 @@ The `bash` tabs below create `myapp-compose/` under your current directory. Run 
     ```bash
     mkdir -p myapp-compose
     cat > myapp-compose/Containerfile <<'EOF'
-    FROM docker.io/library/nginx:1.27.0
-    RUN sed -i \
-        -e 's/listen       80;/listen       8080;/' \
-        -e 's/listen  \[::\]:80;/listen  [::]:8080;/' \
-        /etc/nginx/conf.d/default.conf
+    --8<-- "_examples/image-search-replace/Containerfile:1:-2"
     EOF
     ```
 
@@ -60,11 +53,7 @@ docker compose -f compose/compose.yaml up
 === "Raw file"
 
     ```yaml
-    services:
-      myapp:
-        image: localhost/myapp:dev
-        ports:
-          - "8080:8080"
+    --8<-- "_examples/image-search-replace/compose/compose.yaml:1:-2"
     ```
 
 === "bash"
@@ -72,11 +61,7 @@ docker compose -f compose/compose.yaml up
     ```bash
     mkdir -p myapp-compose/compose
     cat > myapp-compose/compose/compose.yaml <<'EOF'
-    services:
-      myapp:
-        image: localhost/myapp:dev
-        ports:
-          - "8080:8080"
+    --8<-- "_examples/image-search-replace/compose/compose.yaml:1:-2"
     EOF
     ```
 
@@ -88,25 +73,7 @@ source files under `compose/` must work locally without any margot involvement.
 === "Raw file"
 
     ```yaml+jinja
-    apiVersion: v1
-    kind: ApplicationDescription
-    id: {{ manifest.id }}
-    metadata:
-      name: myapp
-      description: {{ manifest.description }}
-      version: {{ manifest.version }}
-      catalog:
-        organization:
-          - name: "Margot"
-            site: "https://karnarokepoch.github.io/margot/"
-    deploymentProfiles:
-      - type: compose
-        id: {{ manifest.id }}-compose
-        components:
-          - name: {{ manifest.compose.component }}
-            properties:
-              repository: oci://{{ manifest.compose.repository }}
-              revision: {{ manifest.compose.tag }}
+    --8<-- "_examples/image-search-replace/margo/app.yaml.jinja:1:-2"
     ```
 
 === "bash"
@@ -114,25 +81,7 @@ source files under `compose/` must work locally without any margot involvement.
     ```bash
     mkdir -p myapp-compose/margo
     cat > myapp-compose/margo/app.yaml.jinja <<'EOF'
-    apiVersion: v1
-    kind: ApplicationDescription
-    id: {{ manifest.id }}
-    metadata:
-      name: myapp
-      description: {{ manifest.description }}
-      version: {{ manifest.version }}
-      catalog:
-        organization:
-          - name: "Margot"
-            site: "https://karnarokepoch.github.io/margot/"
-    deploymentProfiles:
-      - type: compose
-        id: {{ manifest.id }}-compose
-        components:
-          - name: {{ manifest.compose.component }}
-            properties:
-              repository: oci://{{ manifest.compose.repository }}
-              revision: {{ manifest.compose.tag }}
+    --8<-- "_examples/image-search-replace/margo/app.yaml.jinja:1:-2"
     EOF
     ```
 
@@ -141,19 +90,7 @@ source files under `compose/` must work locally without any margot involvement.
 === "Raw file"
 
     ```yaml
-    apiVersion: v1
-    id: com-example-myapp
-    name: myapp
-    version: "1.0.0"
-    appVersion: "2.3.1"
-    description: "myapp deployed via Compose"
-    repository: public.ecr.aws/g2n4p2m7/margo
-
-    compose:
-      version: 1.0.0+compose
-      image:
-        search: "localhost/myapp:dev"
-        replace: "public.ecr.aws/g2n4p2m7/myapp:{{ manifest.appVersion }}"
+    --8<-- "_examples/image-search-replace/margo.yaml:1:-2"
     ```
 
 === "bash"
@@ -161,19 +98,7 @@ source files under `compose/` must work locally without any margot involvement.
     ```bash
     mkdir -p myapp-compose
     cat > myapp-compose/margo.yaml <<'EOF'
-    apiVersion: v1
-    id: com-example-myapp
-    name: myapp
-    version: "1.0.0"
-    appVersion: "2.3.1"
-    description: "myapp deployed via Compose"
-    repository: public.ecr.aws/g2n4p2m7/margo
-
-    compose:
-      version: 1.0.0+compose
-      image:
-        search: "localhost/myapp:dev"
-        replace: "public.ecr.aws/g2n4p2m7/myapp:{{ manifest.appVersion }}"
+    --8<-- "_examples/image-search-replace/margo.yaml:1:-2"
     EOF
     ```
 
@@ -206,7 +131,7 @@ margot copies `compose/` to a temp dir, substitutes manifest placeholders, rende
     └── myapp-1.0.0_compose.tgz
 ```
 
-### After: what's inside `.dist`
+## After: what's inside `.dist`
 
 The archived `compose.yaml` inside `myapp-1.0.0_compose.tgz` — note `localhost/myapp:dev` is gone:
 

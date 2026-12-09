@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ApplicationDescription
+id: {{ manifest.id }}
+metadata:
+  name: myapp
+  description: {{ manifest.description }}
+  version: {{ manifest.version }}
+  catalog:
+    organization:
+      - name: "Margot"
+        site: "https://karnarokepoch.github.io/margot/"
+deploymentProfiles:
+  - type: compose
+    id: {{ manifest.id }}-compose
+    components:
+      - name: {{ manifest.compose.component }}
+        properties:
+          repository: oci://{{ manifest.compose.repository }}
+          revision: {{ manifest.compose.tag }}
