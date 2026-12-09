@@ -17,7 +17,7 @@ import sys
 from rich.console import Console, RenderableType
 from rich.table import Table
 from rich.text import Text
-from typer import Exit
+from typer import Exit, prompt
 
 # Module-level console instances (for testing, may be replaced with mocks)
 _stdout: Console | None = None
@@ -80,6 +80,15 @@ def read_stdin() -> str:
     (e.g. Typer CliRunner) to swap sys.stdin at call time.
     """
     return sys.stdin.read()
+
+
+def prompt_secret(label: str) -> str:
+    """Read one line from the terminal with echo off, writing ``label`` to stderr.
+
+    Returns the raw line; the caller strips it. An empty line returns ``""`` instead of
+    re-prompting. Ctrl-C or EOF raises click's ``Abort``, which Typer reports as ``Aborted.``.
+    """
+    return prompt(label, default="", show_default=False, hide_input=True, err=True, prompt_suffix=" ")
 
 
 def set_verbose(enabled: bool) -> None:

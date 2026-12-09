@@ -5,7 +5,7 @@
 Manage OCI registry credentials.
 
 ```text
-margot auth login REGISTRY [--username USER] [--password-stdin] [--expiry-hours N]
+margot auth login REGISTRY [--username USER] [--password VALUE | --password-stdin] [--expiry-hours N]
 margot auth logout REGISTRY
 margot auth status
 ```
@@ -15,7 +15,7 @@ margot auth status
 Authenticate with an OCI registry and persist credentials.
 
 ```text
-margot auth login REGISTRY [--username USER] [--password-stdin] [--expiry-hours N]
+margot auth login REGISTRY [--username USER] [--password VALUE | --password-stdin] [--expiry-hours N]
 ```
 
 ### Arguments
@@ -29,8 +29,38 @@ margot auth login REGISTRY [--username USER] [--password-stdin] [--expiry-hours 
 | Flag               | Default | Description                                                                                                                                                                                                  |
 | ------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--username`       | —       | Registry username.                                                                                                                                                                                           |
-| `--password-stdin` | off     | Read the password from stdin instead of a prompt.                                                                                                                                                            |
+| `--password`       | —       | Registry password or token. Insecure: the value is visible in shell history and process lists. Emits a warning to stderr. Prefer `--password-stdin` or the terminal prompt. No short flag.                   |
+| `--password-stdin` | off     | Read the password from stdin (piped input). On a terminal, prompts without echo.                                                                                                                             |
 | `--expiry-hours`   | —       | Hours until the credentials expire. Overrides auto-detected expiry (see [Credential expiry tracking](#credential-expiry-tracking)) and saves the resulting timestamp to `~/.config/margot/credentials.toml`. |
+
+### Providing the password
+
+margot resolves the password from the first matching source:
+
+**Terminal prompt** — the default when neither flag is set and stdin is a terminal, or when
+`--password-stdin` is used on a terminal. `Password:` appears on stderr; input is not echoed;
+Enter submits. Ctrl-C or Ctrl-D prints `Aborted.` and exits 1.
+
+**`--password-stdin` on a pipe** — reads all of stdin and strips surrounding whitespace.
+Recommended for CI and scripted use.
+
+**`--password VALUE`** — passes the password directly on the command line. Insecure: the value
+is visible in shell history and process lists. margot always warns on stderr when this flag
+is used. There is no short `-p` flag; the extra characters are intentional friction.
+
+Passing both `--password` and `--password-stdin` together exits 2. An empty password from any
+source exits 2.
+
+#### CI guidance
+
+Pipe the credential from your secret store rather than setting an environment variable:
+
+```bash
+echo -n "$TOKEN" | margot auth login registry.example.com --username user --password-stdin
+```
+
+There is no `MARGOT_PASSWORD` environment variable on purpose: environment variables leak to
+child processes and are visible in `/proc`.
 
 ### How it works
 
@@ -147,8 +177,8 @@ margot auth status
 | Code | Meaning                                        |
 | ---- | ---------------------------------------------- |
 | 0    | Login/logout/status succeeded.                 |
+| 2    | Invalid arguments or missing/empty password.   |
 | 4    | Authentication failed or registry unreachable. |
-| 2    | Invalid arguments.                             |
 | 1    | Unexpected failure.                            |
 
 ## Example
