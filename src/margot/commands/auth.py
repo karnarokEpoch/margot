@@ -39,11 +39,40 @@ def _format_remaining(remaining_seconds: int) -> str:
     return f"{hours}h {minutes:02d}m"
 
 
+def _read_password(password: str | None, password_stdin: bool) -> str:
+    """Return the raw password from the first source that applies. Caller strips it.
+
+    Order: ``--password`` value, then piped stdin for ``--password-stdin``, then the hidden terminal prompt.
+    The value is returned to the caller only and is never printed or logged here.
+    """
+    if password is not None:
+        return password
+    if password_stdin and not console.is_interactive():
+        return console.read_stdin()
+    return console.prompt_secret("Password:")
+
+
 @app.command()
 def login(
     registry: Annotated[str, Argument(help="Registry hostname (e.g. public.ecr.aws).")],
     username: Annotated[str | None, Option("--username", "-u", help="Username for authentication.")] = None,
-    password_stdin: Annotated[bool, Option("--password-stdin", help="Read password from stdin.")] = False,
+    password: Annotated[
+        str | None,
+        Option(
+            "--password",
+            help=(
+                "Registry password or token. Insecure: the value is visible in shell history and process lists. "
+                "Prefer --password-stdin or the prompt."
+            ),
+        ),
+    ] = None,
+    password_stdin: Annotated[
+        bool,
+        Option(
+            "--password-stdin",
+            help="Read the password from stdin (piped input). On a terminal, prompts without echo.",
+        ),
+    ] = False,
     expiry_hours: Annotated[
         int | None,
         Option(
@@ -56,18 +85,30 @@ def login(
     if not username:
         console.fatal("Username required. Use --username.", code=2)
 
-    if not password_stdin:
-        console.fatal("Password required. Use --password-stdin.", code=2)
+    if password is not None and password_stdin:
+        console.fatal("--password and --password-stdin are mutually exclusive.", code=2)
 
-    password = console.read_stdin().strip()
-    if not password:
-        console.fatal("Empty password received from stdin.", code=2)
+    if password is None and not password_stdin and not console.is_interactive():
+        console.fatal(
+            "Password required. Use --password, --password-stdin, or run in a terminal to be prompted.",
+            code=2,
+        )
+
+    secret = _read_password(password, password_stdin).strip()
+    if not secret:
+        console.fatal("Empty password received.", code=2)
+
+    if password is not None:
+        console.warning(
+            "A password given with --password is visible in shell history and process lists. "
+            "Use --password-stdin (piped input) or the interactive prompt instead."
+        )
 
     try:
         expires_at = auth_service.login(
             registry=registry,
             username=username,
-            password=password,
+            password=secret,
             expiry_hours=expiry_hours,
         )
         console.success(f"Logged in to {registry}.")
