@@ -6,7 +6,7 @@ import re
 
 from pytest import fixture, raises
 from rich.console import Console
-from typer import Exit
+from typer import Abort, Exit
 
 import margot.console as _console
 
@@ -646,3 +646,70 @@ class TestPrintLine:
         path = "/" + "segment/" * 40 + "end"
         _console.print_line(path)
         assert out.getvalue() == path + "\n"
+
+
+@fixture
+def terminal_input(monkeypatch):
+    """Stand in for getpass: Typer's hidden reader returns the next line or raises, writing nothing to stdout.
+
+    Call the fixture with the line to return, ``None`` for EOF, or an exception class to raise.
+    """
+
+    def install(outcome: str | None | type[BaseException]) -> None:
+        def hidden_reader(_prompt: str) -> str:
+            if isinstance(outcome, type):
+                raise outcome
+            if outcome is None:
+                raise EOFError
+            return outcome
+
+        monkeypatch.setattr("typer._click.termui.hidden_prompt_func", hidden_reader)
+
+    return install
+
+
+class TestPromptSecret:
+    """prompt_secret() reads one hidden line from the terminal and returns it unchanged."""
+
+    def test_prompt_secret_returns_value_unchanged(self, terminal_input):
+        """Should return the entered line as typed, without stripping whitespace."""
+        terminal_input("  s3cret value  ")
+        assert _console.prompt_secret("Password:") == "  s3cret value  "
+
+    def test_prompt_secret_empty_line_returns_empty_string(self, terminal_input):
+        """Should return an empty string when Enter is pressed on an empty line, without re-prompting."""
+        terminal_input("")
+        assert _console.prompt_secret("Password:") == ""
+
+    def test_prompt_secret_writes_label_to_stderr(self, terminal_input, capsys):
+        """Should write the label to stderr."""
+        terminal_input("pw")
+        _console.prompt_secret("Password:")
+        assert "Password:" in capsys.readouterr().err
+
+    def test_prompt_secret_writes_nothing_to_stdout(self, terminal_input, capsys):
+        """Should keep stdout empty so the prompt never pollutes piped output."""
+        terminal_input("pw")
+        _console.prompt_secret("Password:")
+        assert capsys.readouterr().out == ""
+
+    def test_prompt_secret_never_echoes_the_secret(self, terminal_input, capsys):
+        """Should not write the entered secret to stdout or stderr."""
+        marker = "Unit-Marker-132"
+        terminal_input(marker)
+        _console.prompt_secret("Password:")
+        captured = capsys.readouterr()
+        assert marker not in captured.out
+        assert marker not in captured.err
+
+    def test_prompt_secret_eof_raises_abort(self, terminal_input):
+        """Should raise Abort (no traceback) when stdin reaches EOF at the prompt."""
+        terminal_input(None)
+        with raises(Abort):
+            _console.prompt_secret("Password:")
+
+    def test_prompt_secret_ctrl_c_raises_abort(self, terminal_input):
+        """Should raise Abort (no traceback) when the user interrupts the prompt with Ctrl-C."""
+        terminal_input(KeyboardInterrupt)
+        with raises(Abort):
+            _console.prompt_secret("Password:")
