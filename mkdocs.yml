@@ -22,6 +22,7 @@ theme:
     - navigation.instant
     - navigation.tracking
     - content.code.copy
+    - content.tabs.link
 
 nav:
   - Home: index.md
